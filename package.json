@@ -7,9 +7,13 @@
   "scripts": {
     "start": "node scripts/serve.js",
     "test": "node --test",
-    "deploy:party": "partykit deploy"
+    "deploy:party": "wrangler deploy",
+    "dev:party": "wrangler dev"
+  },
+  "dependencies": {
+    "partyserver": "^0.5.10"
   },
   "devDependencies": {
-    "partykit": "^0.0.115"
+    "wrangler": "^4.177.0"
   }
 }

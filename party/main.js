@@ -1,18 +1,25 @@
-// Servidor de salas de Celdro para PartyKit.
-// Cada código de sala es una "room" con su propio CeldroServer.
+// Servidor de salas de Celdro para Cloudflare Workers + Durable Objects
+// (PartyServer). Cada código de sala es una "room" con su propio CeldroServer.
+//
+// La URL es /parties/main/<codigo-de-sala>: el binding `Main` de
+// wrangler.jsonc se convierte en el namespace "main".
+//
 // Mensajes cliente -> servidor: { type: 'action', action }
 // Mensajes servidor -> cliente:
 //   { type: 'welcome', you, session, players }
 //   { type: 'state', session, players }
 //   { type: 'full' }
+import { routePartykitRequest, Server } from 'partyserver';
 import { Room } from './room.js';
 
-export default class CeldroServer {
-  constructor(room) {
-    this.room = room;
+export class CeldroServer extends Server {
+  constructor(ctx, env) {
+    super(ctx, env);
     this.game = new Room();
   }
 
+  // Sin hibernación: el estado de la partida vive en memoria mientras haya
+  // jugadores conectados. Si la sala queda vacía, Room reinicia la sesión.
   onConnect(connection) {
     const seat = this.game.join(connection.id);
     if (!seat.ok) {
@@ -31,7 +38,7 @@ export default class CeldroServer {
     this.broadcastState();
   }
 
-  onMessage(message, sender) {
+  onMessage(connection, message) {
     let parsed;
     try {
       parsed = JSON.parse(message);
@@ -39,7 +46,7 @@ export default class CeldroServer {
       return;
     }
     if (parsed?.type !== 'action') return;
-    const updated = this.game.handleAction(sender.id, parsed.action);
+    const updated = this.game.handleAction(connection.id, parsed.action);
     if (updated) this.broadcastState();
   }
 
@@ -49,7 +56,7 @@ export default class CeldroServer {
   }
 
   broadcastState() {
-    this.room.broadcast(
+    this.broadcast(
       JSON.stringify({
         type: 'state',
         session: this.game.session,
@@ -59,4 +66,9 @@ export default class CeldroServer {
   }
 }
 
-// El nombre de la party por defecto es "main": /parties/main/<codigo-de-sala>.
+export default {
+  async fetch(request, env) {
+    const routed = await routePartykitRequest(request, env);
+    return routed || new Response('Not Found', { status: 404 });
+  },
+};

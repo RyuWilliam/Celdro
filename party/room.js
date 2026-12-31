@@ -1,4 +1,4 @@
-// Lógica de una sala de dos jugadores. Sin dependencias de PartyKit para
+// Lógica de una sala de dos jugadores. Sin dependencias de Cloudflare/PartyServer para
 // poder probarla con `npm test`; el servidor (party/main.js) solo la envuelve.
 import { createSession, applySessionAction } from '../src/game/session.js';
 

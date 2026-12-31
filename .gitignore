@@ -3,3 +3,5 @@ dist/
 .partykit/
 *.log
 .DS_Store
+
+.wrangler/
