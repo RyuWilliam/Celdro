@@ -3,7 +3,7 @@
 //   - local:  los dos jugadores comparten pantalla (dos paneles).
 //   - online: cada uno en su casa, conectados a la misma sala de PartyKit.
 import { createLocalConnection } from './net/local.js';
-import { connectOnline, ONLINE_AVAILABLE } from './net/online.js';
+import { connectOnline, isOnlineAvailable } from './net/online.js';
 import { getRules } from './microgames/rules.js';
 import { getViewRenderer } from './microgames/views.js';
 import { renderHtml, esc } from './ui/dom.js';
@@ -61,8 +61,12 @@ function cleanup() {
 }
 
 function setUrlRoom(code) {
-  const url = code ? `${location.pathname}?sala=${code}` : location.pathname;
-  history.replaceState(null, '', url);
+  // Conserva otros parámetros de la URL (por ejemplo ?party=... en pruebas locales).
+  const params = new URLSearchParams(location.search);
+  if (code) params.set('sala', code);
+  else params.delete('sala');
+  const query = params.toString();
+  history.replaceState(null, '', query ? `${location.pathname}?${query}` : location.pathname);
 }
 
 function startLocal() {
@@ -85,20 +89,34 @@ function startLocal() {
   render();
 }
 
+let onlineSeq = 0;
+
 function startOnline(code) {
   cleanup();
+  const connectionId = ++onlineSeq;
   app.screen = 'game';
   app.mode = 'online';
   app.you = null;
   app.session = null;
   app.copied = false;
-  app.online = { code, status: 'connecting', players: 0, started: false, reconnecting: false, error: '' };
+  app.online = {
+    code,
+    status: 'connecting',
+    players: 0,
+    started: false,
+    reconnecting: false,
+    error: '',
+    connectionId,
+  };
   setUrlRoom(code);
   render();
 
+  // Las llamadas de la conexión anterior (si las hay) se ignoran.
+  const isCurrent = () => app.mode === 'online' && app.online.connectionId === connectionId;
+
   const socket = connectOnline(code, {
     onStatus(status) {
-      if (app.mode !== 'online' || app.socket !== socket) return;
+      if (!isCurrent()) return;
       if (status === 'reconnecting') {
         app.online.reconnecting = true;
         render();
@@ -112,7 +130,7 @@ function startOnline(code) {
       }
     },
     onWelcome(message) {
-      if (app.mode !== 'online' || app.socket !== socket) return;
+      if (!isCurrent()) return;
       app.you = message.you;
       app.session = message.session;
       app.online.players = message.players;
@@ -122,7 +140,7 @@ function startOnline(code) {
       render();
     },
     onState(message) {
-      if (app.mode !== 'online' || app.socket !== socket) return;
+      if (!isCurrent()) return;
       app.session = message.session;
       app.online.players = message.players;
       app.online.status = 'ready';
@@ -131,7 +149,7 @@ function startOnline(code) {
       render();
     },
     onError(message) {
-      if (app.mode !== 'online') return;
+      if (!isCurrent()) return;
       app.online.error = message;
       render();
     },
@@ -159,7 +177,8 @@ function leaveGame() {
 // ---------------------------------------------------------------------------
 
 function renderHome() {
-  const disabled = ONLINE_AVAILABLE ? '' : 'disabled';
+  const online = isOnlineAvailable();
+  const disabled = online ? '' : 'disabled';
   renderHtml(
     appRoot,
     `
@@ -194,7 +213,7 @@ function renderHome() {
               <button class="btn btn-big" type="submit" ${disabled}>Unirse</button>
             </form>
           </div>
-          ${ONLINE_AVAILABLE ? '' : '<p class="hint">El servidor de salas todavía no está desplegado.</p>'}
+          ${online ? '' : '<p class="hint">El servidor de salas todavía no está desplegado.</p>'}
           ${app.homeError ? `<p class="error">${esc(app.homeError)}</p>` : ''}
         </section>
       </div>
@@ -523,7 +542,7 @@ function scrollTrackToLeader(session) {
 const roomFromUrl = new URLSearchParams(location.search).get('sala');
 if (roomFromUrl) {
   const code = roomFromUrl.trim().toUpperCase().slice(0, CODE_LENGTH);
-  if (ONLINE_AVAILABLE && code.length === CODE_LENGTH) {
+  if (isOnlineAvailable() && code.length === CODE_LENGTH) {
     startOnline(code);
   } else {
     app.joinCode = code;

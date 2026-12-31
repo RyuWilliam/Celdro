@@ -3,12 +3,22 @@
 // cliente solo manda acciones y recibe el estado de la sesión.
 import { PARTY_HOST } from '../config.js';
 
-export const ONLINE_AVAILABLE = PARTY_HOST !== '';
-
 const MAX_RETRIES = 4;
 
+// ?party=localhost:1999 permite probar en local contra `npx partykit dev`.
+function resolveHost() {
+  const override = new URLSearchParams(location.search).get('party');
+  return override || PARTY_HOST;
+}
+
+export function isOnlineAvailable() {
+  return resolveHost() !== '';
+}
+
 export function connectOnline(code, handlers = {}) {
-  const url = `wss://${PARTY_HOST}/parties/main/${encodeURIComponent(code)}`;
+  const host = resolveHost();
+  const scheme = /^(localhost|127\.0\.0\.1)(:|$)/.test(host) ? 'ws' : 'wss';
+  const url = `${scheme}://${host}/parties/main/${encodeURIComponent(code)}`;
   let socket = null;
   let stopped = false;
   let retries = 0;
