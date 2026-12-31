@@ -5,7 +5,7 @@ microjuego de trivia; quien gana avanza 2 casillas (si hay empate, 1 cada uno)
 y quien llega a la casilla 20 gana la carrera.
 
 Se juega en **modo local** (dos en la misma pantalla) o **a distancia** en
-salas de dos jugadores en vivo (PartyKit), compartiendo un enlace.
+salas de dos jugadores en vivo (Cloudflare Workers + PartyServer), compartiendo un enlace.
 
 👉 Jugar: https://ryuwilliam.github.io/Celdro/
 
@@ -38,19 +38,22 @@ Para añadir un microjuego o seguir las convenciones del proyecto, mira
 
 - **Web**: cada push a `main` que pasa `npm test` publica automáticamente en
   GitHub Pages (`.github/workflows/deploy.yml`, ~20 s).
-- **Salas (PartyKit)**:
+- **Salas (PartyServer / Cloudflare)**:
 
   ```bash
-  npx partykit login          # una sola vez (abre el navegador)
-  npm run deploy:party        # despliega party/
+  npx wrangler login          # una sola vez (abre el navegador)
+  npm run deploy:party        # despliega party/ y wrangler.jsonc en Cloudflare Workers
   ```
 
-  Al terminar, pon el host que imprime PartyKit (algo como
-  `celdro.<usuario>.partykit.dev`) en `src/config.js` (`PARTY_HOST`) y haz
-  push. Hasta entonces el botón de salas aparece desactivado.
+  El servidor de salas es un Worker con Durable Objects (PartyServer) en tu
+  propia cuenta de Cloudflare (el plan gratuito basta). Al desplegar, copia el
+  host que imprime `wrangler` (algo como `celdro.<subdominio>.workers.dev`)
+  en `src/config.js` (`PARTY_HOST`) y haz push. Hasta entonces el botón de
+  salas aparece desactivado.
 
-Para probar las salas en local contra `npx partykit dev`: abre la web con
-`?party=localhost:1999` (por ejemplo `http://localhost:8080/?party=localhost:1999`).
+Para probar las salas en local con `npm run dev:party` (wrangler dev en el
+puerto 8787): abre la web con `?party=localhost:8787` (por ejemplo
+`http://localhost:8080/?party=localhost:8787`).
 
 ## Estructura
 
@@ -64,7 +67,8 @@ src/
   microgames/            contrato, registro y microjuegos (reglas + vista)
   net/                   transporte local y transporte online (WebSocket)
   ui/                    utilidades de DOM (escapado, render con foco)
-party/                   servidor de salas PartyKit
+party/                   servidor de salas PartyServer (Cloudflare Workers)
+wrangler.jsonc           configuración de Cloudflare Workers / Durable Objects
 tests/                   pruebas
 .github/workflows/       CI y despliegue a GitHub Pages
 ```

@@ -1,11 +1,11 @@
-// Conexión online: WebSocket contra una sala de PartyKit.
+// Conexión online: WebSocket contra una sala de PartyServer (Cloudflare).
 // El servidor asigna a cada conexión su jugador ('p1' o 'p2'), así que el
 // cliente solo manda acciones y recibe el estado de la sesión.
 import { PARTY_HOST } from '../config.js';
 
 const MAX_RETRIES = 4;
 
-// ?party=localhost:1999 permite probar en local contra `npx partykit dev`.
+// ?party=localhost:8787 permite probar en local contra `npm run dev:party`.
 function resolveHost() {
   const override = new URLSearchParams(location.search).get('party');
   return override || PARTY_HOST;

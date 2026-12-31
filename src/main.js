@@ -1,7 +1,7 @@
 // Arranque e interfaz de Celdro.
 // Dos modos:
 //   - local:  los dos jugadores comparten pantalla (dos paneles).
-//   - online: cada uno en su casa, conectados a la misma sala de PartyKit.
+//   - online: cada uno en su casa, conectados a la misma sala (PartyServer).
 import { createLocalConnection } from './net/local.js';
 import { connectOnline, isOnlineAvailable } from './net/online.js';
 import { getRules } from './microgames/rules.js';

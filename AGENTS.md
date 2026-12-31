@@ -3,7 +3,7 @@
 Carrera de 20 casillas para dos jugadores. En cada ronda sale al azar un
 microjuego de trivia; quien gana avanza 2 casillas, en empate avanzan 1 los
 dos, y quien llega a la casilla 20 gana. Se juega en modo local (dos en la
-misma pantalla) o a distancia con salas (PartyKit).
+misma pantalla) o a distancia con salas (PartyServer en Cloudflare).
 
 ## Reglas del proyecto
 
@@ -26,7 +26,8 @@ misma pantalla) o a distancia con salas (PartyKit).
 ```bash
 npm start                # servidor local en http://localhost:8080 (scripts/serve.js)
 npm test                 # node --test (descubre tests/*.test.js)
-npm run deploy:party     # despliega party/ en PartyKit (requiere login de Cloudflare)
+npm run dev:party        # servidor de salas local en http://localhost:8787 (wrangler dev)
+npm run deploy:party     # despliega party/ en Cloudflare Workers (requiere wrangler login)
 ```
 
 ## Arquitectura
@@ -35,7 +36,7 @@ npm run deploy:party     # despliega party/ en PartyKit (requiere login de Cloud
 index.html, styles.css     página única (se publica tal cual en GitHub Pages)
 src/
   main.js                  interfaz: inicio, sala, tablero, paneles de juego
-  config.js                PARTY_HOST (host público de PartyKit)
+  config.js                PARTY_HOST (host público del Worker de salas)
   game/
     race.js                reglas de la carrera: posiciones, +2 / +1, meta 20
     session.js             sesión = carrera + ronda actual; acciones nextRound
@@ -48,9 +49,9 @@ src/
     adivina/               reglas + vista  (plantilla)
   net/
     local.js               conexión local en memoria
-    online.js              conexión WebSocket a PartyKit
+    online.js              conexión WebSocket al servidor de salas
   ui/dom.js                esc(), renderHtml()
-party/                     servidor de salas PartyKit (una sala = una room)
+party/                     servidor de salas PartyServer (una sala = un Durable Object)
 tests/                     pruebas de reglas, sesión y sala
 ```
 
@@ -79,7 +80,9 @@ jugador puede ver. Para añadir uno nuevo usa la skill `nuevo-microjuego`.
 - `.github/workflows/deploy.yml`: en cada push a `main` que pasa las pruebas,
   publica `index.html`, `styles.css` y `src/` en GitHub Pages
   (https://ryuwilliam.github.io/Celdro/). El proceso tarda ~20-25 s.
-- `party/` se despliega aparte con `npm run deploy:party` (PartyKit/Cloudflare).
+- `party/` se despliega aparte con `npm run deploy:party` (`wrangler deploy` a
+  la cuenta de Cloudflare; configuración en `wrangler.jsonc`). El host que
+  imprime se pone en `PARTY_HOST` (`src/config.js`).
 
 ### Reglas de juego actuales
 

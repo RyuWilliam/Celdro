@@ -1,6 +1,6 @@
 // Sesión de juego: carrera + ronda actual. Es el único sitio que mezcla la
 // carrera con los microjuegos y es puro/serializable, así que se puede usar
-// igual en el navegador (modo local) o en el servidor de salas (PartyKit).
+// igual en el navegador (modo local) o en el servidor de salas (PartyServer).
 import { PLAYERS, createRace, applyResult } from './race.js';
 import { MICROGAME_IDS, getRules } from '../microgames/rules.js';
 
