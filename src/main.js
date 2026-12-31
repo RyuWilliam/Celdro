@@ -6,7 +6,7 @@ import { createLocalConnection } from './net/local.js';
 import { connectOnline, isOnlineAvailable } from './net/online.js';
 import { getRules } from './microgames/rules.js';
 import { getViewRenderer } from './microgames/views.js';
-import { renderHtml, esc } from './ui/dom.js';
+import { renderHtml, esc, captureFocus, restoreFocus } from './ui/dom.js';
 import { TRACK_LENGTH } from './game/race.js';
 
 const appRoot = document.getElementById('app');
@@ -453,6 +453,9 @@ function renderGame() {
          <span class="pill">Tú: ${PLAYER_INFO[app.you]?.emoji ?? ''} ${esc(PLAYER_INFO[app.you]?.label ?? '')}</span>`
       : '<span class="pill">Modo local · 2 jugadores en esta pantalla</span>';
 
+  // La interfaz se repinta entera (incluidos los paneles, que se montan
+  // después); guardamos el foco antes y lo devolvemos al terminar.
+  const focus = captureFocus(appRoot);
   renderHtml(
     appRoot,
     `
@@ -480,6 +483,7 @@ function renderGame() {
 
   bindGame();
   mountPanels(session);
+  restoreFocus(appRoot, focus);
   scrollTrackToLeader(session);
 }
 

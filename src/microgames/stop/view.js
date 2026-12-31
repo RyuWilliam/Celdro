@@ -20,7 +20,7 @@ function writingHtml(view) {
         <label class="stop-row">
           <span class="stop-cat">${esc(label)}</span>
           <input class="input" type="text" maxlength="40" autocomplete="off" spellcheck="false"
-            data-focus-id="stop-${view.playerId}-${id}" data-cat="${id}"
+            data-preserve-value="1" data-focus-id="stop-${view.playerId}-${id}" data-cat="${id}"
             value="${esc(view.myWords[id])}" placeholder="Con ${esc(view.letter)}…">
         </label>`,
         )
