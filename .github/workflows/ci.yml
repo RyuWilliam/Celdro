@@ -17,6 +17,6 @@ jobs:
         run: npm test
       - name: Comprobar sintaxis del código del navegador
         run: |
-          for file in $(find src -name '*.js'); do
+          for file in $(find src party -name '*.js'); do
             node --check "$file"
           done
