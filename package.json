@@ -1,0 +1,15 @@
+{
+  "name": "celdro",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Juego de carrera por rondas con microjuegos de trivia para dos jugadores.",
+  "scripts": {
+    "start": "node scripts/serve.js",
+    "test": "node --test",
+    "deploy:party": "partykit deploy"
+  },
+  "devDependencies": {
+    "partykit": "^0.0.115"
+  }
+}
