@@ -926,10 +926,24 @@ select.input {
 
 /* mentiroso */
 
-.claim-form {
+.claim-form,
+.raise-form {
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
+}
+
+.raise-form {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 2px dashed var(--line);
+}
+
+.raise-or {
+  margin: 0.55rem 0 0.4rem;
+  text-align: center;
+  font-weight: 800;
+  color: var(--muted);
 }
 
 .field {

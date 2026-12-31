@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import mentiroso from '../src/microgames/mentiroso/rules.js';
 
 const claim = (topic, count) => ({ type: 'claim', topic, count });
+const raise = (count) => ({ type: 'raise', count });
 
 test('el rol de retador se alterna entre rondas', () => {
   assert.equal(mentiroso.createState(['p1', 'p2'], { round: 1 }).claimant, 'p1');
@@ -67,4 +68,75 @@ test('el retador no puede validar sus propias palabras', () => {
   state = mentiroso.applyAction(state, 'p2', { type: 'challenge' });
   state = mentiroso.applyAction(state, 'p1', { type: 'addItem', text: 'Thor' });
   assert.equal(mentiroso.applyAction(state, 'p1', { type: 'judge', index: 0, valid: true }), state);
+});
+
+test('el rival puede subir la apuesta y pasa a ser el retador', () => {
+  let state = mentiroso.createState(['p1', 'p2'], { round: 1 });
+  state = mentiroso.applyAction(state, 'p1', claim('superhéroes', 3));
+
+  // Quien afirmó no puede subir su propia apuesta.
+  assert.equal(mentiroso.applyAction(state, 'p1', raise(5)), state);
+  // Solo vale un número entero mayor y como máximo 20.
+  assert.equal(mentiroso.applyAction(state, 'p2', raise(2)), state);
+  assert.equal(mentiroso.applyAction(state, 'p2', raise(3)), state);
+  assert.equal(mentiroso.applyAction(state, 'p2', raise(4.5)), state);
+  assert.equal(mentiroso.applyAction(state, 'p2', raise(21)), state);
+
+  state = mentiroso.applyAction(state, 'p2', raise(5));
+  assert.equal(state.phase, 'challenge');
+  assert.equal(state.claimant, 'p2');
+  assert.deepEqual(state.claim, { topic: 'superhéroes', count: 5 });
+
+  // Ahora el turno de subir es de p1; p2 ya no puede.
+  assert.equal(mentiroso.applyAction(state, 'p2', raise(6)), state);
+  state = mentiroso.applyAction(state, 'p1', raise(7));
+  assert.equal(state.claimant, 'p1');
+  assert.deepEqual(state.claim, { topic: 'superhéroes', count: 7 });
+  assert.equal(mentiroso.getResult(state), null);
+
+  const viewP1 = mentiroso.getView(state, 'p1');
+  assert.equal(viewP1.maxItems, 20);
+  assert.equal(mentiroso.getView(state, 'p2').isClaimant, false);
+});
+
+test('al llegar a 20 ya no se puede subir; toca retar', () => {
+  let state = mentiroso.createState(['p1', 'p2'], { round: 1 });
+  state = mentiroso.applyAction(state, 'p1', claim('planetas', 19));
+  assert.equal(mentiroso.applyAction(state, 'p2', raise(21)), state);
+
+  state = mentiroso.applyAction(state, 'p2', raise(20));
+  assert.equal(state.claim.count, 20);
+  assert.equal(state.claimant, 'p2');
+  assert.equal(mentiroso.applyAction(state, 'p1', raise(20)), state);
+
+  state = mentiroso.applyAction(state, 'p1', { type: 'challenge' });
+  assert.equal(state.phase, 'listing');
+  // Ahora p2 es quien debe demostrar y p1 quien valida.
+  assert.equal(mentiroso.applyAction(state, 'p1', { type: 'addItem', text: 'Marte' }), state);
+  for (let i = 0; i < 20; i++) {
+    state = mentiroso.applyAction(state, 'p2', { type: 'addItem', text: `Planeta ${i}` });
+  }
+  assert.equal(state.phase, 'validating');
+  for (let i = 0; i < 20; i++) {
+    state = mentiroso.applyAction(state, 'p1', { type: 'judge', index: i, valid: true });
+  }
+  assert.equal(mentiroso.getResult(state), 'p2');
+});
+
+test('tras subir, quien reta valida al último retador y gana si el otro falla', () => {
+  let state = mentiroso.createState(['p1', 'p2'], { round: 1 });
+  state = mentiroso.applyAction(state, 'p1', claim('superhéroes', 1));
+  state = mentiroso.applyAction(state, 'p2', raise(2));
+  state = mentiroso.applyAction(state, 'p1', { type: 'challenge' });
+
+  assert.equal(mentiroso.applyAction(state, 'p1', { type: 'addItem', text: 'Thor' }), state);
+  state = mentiroso.applyAction(state, 'p2', { type: 'addItem', text: 'Thor' });
+  state = mentiroso.applyAction(state, 'p2', { type: 'addItem', text: 'Loki' });
+  assert.equal(state.phase, 'validating');
+
+  // p1 retó, así que p1 valida las palabras de p2.
+  assert.equal(mentiroso.applyAction(state, 'p2', { type: 'judge', index: 0, valid: true }), state);
+  state = mentiroso.applyAction(state, 'p1', { type: 'judge', index: 0, valid: true });
+  state = mentiroso.applyAction(state, 'p1', { type: 'judge', index: 1, valid: false });
+  assert.equal(mentiroso.getResult(state), 'p1');
 });

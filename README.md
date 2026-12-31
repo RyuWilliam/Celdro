@@ -13,8 +13,9 @@ salas de dos jugadores en vivo (Cloudflare Workers + PartyServer), compartiendo 
 
 - **Stop** — letra aleatoria y 6 categorías; cualquiera pulsa STOP y luego
   cada uno valida las palabras del rival.
-- **Mentiroso** — un jugador afirma que puede decir N cosas de un tema, el
-  rival dice «¡Mentiroso!» y valida cada palabra. (Plantilla)
+- **Mentiroso** — un jugador afirma que puede decir N cosas de un tema; el
+  rival puede subir el número (hasta 20) o decir «¡Mentiroso!» y validar cada
+  palabra. Si todas valen gana quien las dijo; si falla alguna, gana quien retó.
 - **Adivina el personaje** — cada uno elige un personaje secreto, se hacen
   preguntas de sí/no por turnos y hay que adivinar. (Plantilla)
 

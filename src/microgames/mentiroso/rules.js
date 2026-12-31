@@ -1,11 +1,11 @@
 // MENTIROSO: por turnos, un jugador afirma que puede decir N cosas de un tema
-// ("puedo decir 10 superhéroes de Marvel"). El rival puede decir "¡Mentiroso!"
-// y entonces el retador debe demostrarlo listando las N cosas, una por una.
-// El rival valida cada una: si todas valen gana el retador; si falla una,
-// gana el rival.
-//
-// Plantilla: las reglas finas (qué pasa si el rival no dice "mentiroso",
-// cómo se reinicia el contador, etc.) se afinan más adelante.
+// ("puedo decir 10 superhéroes de Marvel"). El rival puede subir la apuesta
+// (decir que puede decir más, sobre el mismo tema) o decir "¡Mentiroso!".
+// Tras una subida, el papel de retador pasa a quien subió y el otro puede
+// volver a subir (siempre un número mayor, hasta 20) o retar.
+// Cuando alguien dice "¡Mentiroso!", el retador actual debe demostrarlo
+// listando las N cosas, una por una. El rival valida cada una: si todas
+// valen gana el retador; si falla una, gana el rival.
 import { otherPlayer, PLAYERS } from '../../game/race.js';
 
 export const MIN_ITEMS = 1;
@@ -37,6 +37,14 @@ function applyAction(state, playerId, action) {
     if (topic === '') return state;
     if (!Number.isInteger(count) || count < MIN_ITEMS || count > MAX_ITEMS) return state;
     return { ...state, phase: 'challenge', claim: { topic, count } };
+  }
+
+  if (action.type === 'raise' && state.phase === 'challenge' && !isClaimant) {
+    const count = Number(action.count);
+    if (!Number.isInteger(count)) return state;
+    if (count <= state.claim.count || count > MAX_ITEMS) return state;
+    // Quien sube la apuesta pasa a ser el retador que tendría que demostrarla.
+    return { ...state, claimant: playerId, claim: { ...state.claim, count } };
   }
 
   if (action.type === 'challenge' && state.phase === 'challenge' && !isClaimant) {
@@ -80,6 +88,7 @@ function getView(state, playerId) {
     items: state.items,
     verdicts: state.verdicts,
     itemsLeft: state.claim ? state.claim.count - state.items.length : 0,
+    maxItems: MAX_ITEMS,
     result: state.result,
   };
 }

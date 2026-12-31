@@ -93,10 +93,11 @@ jugador puede ver. Para añadir uno nuevo usa la skill `nuevo-microjuego`.
   nombre, comida, color, objeto, animal). Cualquiera pulsa STOP y se congela
   el tablero; cada uno valida las palabras del rival; gana quien tenga más
   palabras válidas.
-- **Mentiroso** (plantilla): por rondas alternas, un jugador afirma que puede
-  decir N cosas de un tema; el rival dice «¡Mentiroso!»; el retador las lista
-  y el rival valida cada una; si todas valen gana el retador, si no el rival.
-  Pendiente de afinar: qué pasa si el rival no reta, reinicio del contador…
+- **Mentiroso**: por rondas alternas, un jugador afirma que puede decir N
+  cosas de un tema; el rival puede subir el número (siempre mayor, hasta 20,
+  mismo tema) pasando a ser el nuevo retador, o decir «¡Mentiroso!». El
+  retador actual lista las N cosas y el otro valida cada una; si todas valen
+  gana el retador, si falla alguna gana quien retó.
 - **Adivina el personaje** (plantilla): cada uno elige un personaje secreto del
   mismo catálogo (12 personajes, 6 rasgos); por turnos se hacen preguntas de
   sí/no y cada uno descarta candidatos en su tablero; adivinar bien gana y

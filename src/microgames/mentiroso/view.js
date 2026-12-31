@@ -51,11 +51,26 @@ function claimHtml(view) {
 function challengeHtml(view) {
   const bubble = `<div class="bubble">«${esc(claimSentence(view.claim))}»</div>`;
   if (view.isClaimant) {
-    return `${bubble}<p class="waiting-line">😏 Esperando a que tu rival diga…</p>`;
+    return `${bubble}
+      <p class="waiting-line">😏 Esperando a que tu rival diga «¡Mentiroso!» o suba el número…</p>`;
   }
+  const min = view.claim.count + 1;
+  const max = view.maxItems;
+  const raiseBlock =
+    min <= max
+      ? `<form class="raise-form" data-raise-form>
+          <label class="field field-small">
+            <span>¿Puedes decir aún más? Sube el número (${min}–${max}):</span>
+            <input class="input" type="number" name="count" min="${min}" max="${max}" value="${min}"
+              required inputmode="numeric" data-focus-id="mentiroso-${view.playerId}-raise">
+          </label>
+          <button class="btn btn-big" type="submit">Subir número</button>
+        </form>
+        <p class="raise-or">…o</p>`
+      : '<p class="hint">Ya está en el máximo: solo queda retar.</p>';
   return `${bubble}
+    ${raiseBlock}
     <button class="btn btn-primary btn-big" data-challenge>¡Mentiroso!</button>
-    <p class="hint">Plantilla: por ahora el rival siempre responde «¡Mentiroso!».</p>
   `;
 }
 
@@ -112,6 +127,13 @@ export function render(root, view, act) {
 
   if (view.phase === 'challenge') {
     renderHtml(root, challengeHtml(view));
+    const raiseForm = root.querySelector('[data-raise-form]');
+    if (raiseForm) {
+      raiseForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        act({ type: 'raise', count: Number(new FormData(raiseForm).get('count')) });
+      });
+    }
     const button = root.querySelector('[data-challenge]');
     if (button) button.addEventListener('click', () => act({ type: 'challenge' }));
     return;
