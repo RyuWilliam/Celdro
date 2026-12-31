@@ -28,7 +28,8 @@
 // - `applyAction` es puro: devuelve un estado NUEVO o el mismo estado si la
 //   acción no es válida (no es el turno de ese jugador, fase incorrecta...).
 // - `getView` devuelve solo lo que ese jugador puede ver (para ocultar
-//   información privada, como el personaje secreto de Adivina).
+//   información privada, como el personaje secreto de Adivina). Por
+//   convención incluye `playerId` para que la vista sepa de quién es.
 // - `getResult` devuelve el ganador de la ronda, o null si sigue en curso.
 //   El avance de casillas lo decide la carrera (src/game/race.js): +2 al
 //   ganador, +1 a cada uno si hay empate.

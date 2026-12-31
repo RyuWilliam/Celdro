@@ -71,6 +71,8 @@ function applyAction(state, playerId, action) {
 
 function getView(state, playerId) {
   return {
+    playerId,
+    opponentId: otherPlayer(playerId),
     phase: state.phase,
     claimant: state.claimant,
     isClaimant: playerId === state.claimant,

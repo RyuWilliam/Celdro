@@ -114,6 +114,8 @@ function getView(state, playerId) {
   const opponent = otherPlayer(playerId);
   const finished = state.phase === 'done';
   return {
+    playerId,
+    opponentId: opponent,
     phase: state.phase,
     characters: CHARACTERS,
     traits: TRAITS,

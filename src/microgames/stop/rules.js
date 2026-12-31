@@ -117,6 +117,8 @@ function getView(state, playerId) {
   ).length;
 
   return {
+    playerId,
+    opponentId: opponent,
     phase: state.phase,
     letter: state.letter,
     categories: CATEGORIES,
