@@ -8,4 +8,4 @@
 //
 // Para probar en local contra `npm run dev:party`: añade ?party=localhost:8787
 // a la URL (funciona aunque PARTY_HOST esté vacío).
-export const PARTY_HOST = '';
+export const PARTY_HOST = 'celdro.ryuwilliam.workers.dev';
